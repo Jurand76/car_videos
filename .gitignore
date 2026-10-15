@@ -25,3 +25,8 @@ generated/exports/
 tools/remotion-bin-win/
 tools/.cache/
 *.tsbuildinfo
+
+# Kopia konfiguracji produkcyjnej (Mikrus)
+project.env.production
+photos/api/certs/*
+!photos/api/certs/.gitkeep

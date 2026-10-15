@@ -1,0 +1,5 @@
+# Ładowany automatycznie przez `docker compose` (lokalnie). Mikrus używa -f docker-compose.mikrus.yml, więc go nie widzi.
+services:
+  api:
+    build:
+      dockerfile: Dockerfile.local
