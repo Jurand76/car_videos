@@ -11,6 +11,7 @@ export function ModuleNav() {
   const isStart = pathname === "/hub";
   const isPhotos = pathname.startsWith("/dashboard");
   const isService = pathname.startsWith("/service");
+  const isAuctions = pathname.startsWith("/auctions");
 
   return (
     <>
@@ -43,6 +44,13 @@ export function ModuleNav() {
       ) : (
         <Link href="/service#home" className={linkClass}>
           Serwis
+        </Link>
+      )}
+      {isAuctions ? (
+        <span className={activeClass}>Licytacje</span>
+      ) : (
+        <Link href="/auctions" className={linkClass}>
+          Licytacje
         </Link>
       )}
     </>

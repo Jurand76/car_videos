@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import get_settings
 from app.database import run_migrations
 from app.routers import (
+    auctions,
     auth,
     backgrounds,
     billing,
@@ -60,6 +61,7 @@ app.include_router(service_customers.router, prefix="/api/v1")
 app.include_router(service_cars.router, prefix="/api/v1")
 app.include_router(service_staff.router, prefix="/api/v1")
 app.include_router(service_repairs.router, prefix="/api/v1")
+app.include_router(auctions.router, prefix="/api/v1")
 
 
 @app.get("/health")

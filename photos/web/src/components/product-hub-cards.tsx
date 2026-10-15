@@ -8,7 +8,7 @@ type ProductHubCardsProps = {
 
 export function ProductHubCards({ photosHref }: ProductHubCardsProps) {
   return (
-    <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 sm:auto-rows-fr">
+    <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 sm:auto-rows-fr">
       <Link href={photosHref} className="group block h-full text-left">
         <HubCard
           badge="Zdjęcia"
@@ -28,6 +28,17 @@ export function ProductHubCards({ photosHref }: ProductHubCardsProps) {
           title="Obsługa serwisowa"
           description="Baza klientów, samochodów i zleceń serwisowych z pozycjami, VAT i podglądem do wydruku."
           cta="Wejdź w obsługę serwisową →"
+        />
+      </Link>
+
+      <Link href="/auctions" className="group block h-full text-left">
+        <HubCard
+          badge="Licytacje"
+          badgeClassName="bg-emerald-100 text-emerald-800"
+          hoverBorderClassName="hover:border-emerald-400"
+          title="Śledzenie licytacji"
+          description="Lista aut z aukcji w PLN, EUR, DKK i SEK z wyliczeniem ceny w Polsce: kurs NBP, akcyza, transport, prowizja i VAT."
+          cta="Otwórz licytacje →"
         />
       </Link>
     </div>

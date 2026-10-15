@@ -54,6 +54,10 @@ async def run_migrations() -> None:
             )
         )
         await conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_repairs_number ON repairs (number)"))
+        # Licytacje: link albo opis (oba opcjonalne, przynajmniej jedno wymagane w API)
+        await conn.execute(text("ALTER TABLE auction_cars ALTER COLUMN url DROP NOT NULL"))
+        await conn.execute(text("ALTER TABLE auction_cars ALTER COLUMN name TYPE VARCHAR(1000)"))
+        await conn.execute(text("ALTER TABLE auction_cars ADD COLUMN IF NOT EXISTS notes TEXT"))
     logger.info("Migracje bazy zakończone.")
 
 

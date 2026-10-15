@@ -89,6 +89,45 @@ class ApiError extends Error {
   }
 }
 
+export type AuctionCar = {
+  id: string;
+  /** opis samochodu */
+  name: string | null;
+  /** link do aukcji */
+  url: string | null;
+  currency: "PLN" | "EUR" | "DKK" | "SEK";
+  // Decimal z API przychodzi jako string
+  max_price: string;
+  vat_rate: string | null;
+  commission_pln: string;
+  excise_rate: string;
+  transport_pln: string;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AuctionCarInput = {
+  name: string | null;
+  url: string | null;
+  currency: "PLN" | "EUR" | "DKK" | "SEK";
+  max_price: number;
+  vat_rate: number | null;
+  commission_pln: number;
+  excise_rate: number;
+  transport_pln: number;
+  notes: string | null;
+};
+
+export type ExchangeRates = {
+  table_no: string;
+  effective_date: string;
+  EUR: number;
+  DKK: number;
+  SEK: number;
+  fetched_at: string;
+};
+
 type RequestOptions = RequestInit & { timeoutMs?: number };
 
 async function request<T>(
@@ -338,6 +377,32 @@ export const api = {
 
   backgroundLibraryFileUrl: (backgroundId: string) =>
     `${API_URL}/api/v1/backgrounds/${encodeURIComponent(backgroundId)}/file`,
+
+  getExchangeRates: (token: string, options?: { fresh?: boolean }) =>
+    request<ExchangeRates>(
+      `/api/v1/auctions/rates${options?.fresh ? "?fresh=true" : ""}`,
+      {},
+      token,
+    ),
+
+  listAuctionCars: (token: string) => request<AuctionCar[]>("/api/v1/auctions/cars", {}, token),
+
+  createAuctionCar: (token: string, data: AuctionCarInput) =>
+    request<AuctionCar>(
+      "/api/v1/auctions/cars",
+      { method: "POST", body: JSON.stringify(data) },
+      token,
+    ),
+
+  updateAuctionCar: (token: string, id: string, data: AuctionCarInput) =>
+    request<AuctionCar>(
+      `/api/v1/auctions/cars/${id}`,
+      { method: "PUT", body: JSON.stringify(data) },
+      token,
+    ),
+
+  deleteAuctionCar: (token: string, id: string) =>
+    request<void>(`/api/v1/auctions/cars/${id}`, { method: "DELETE" }, token),
 
   generatedFileUrl: (id: string) => `${API_URL}/api/v1/generated-files/${id}/file`,
 
