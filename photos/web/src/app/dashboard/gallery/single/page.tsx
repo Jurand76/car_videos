@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
@@ -34,11 +35,17 @@ export default async function SingleCatalogPage() {
             porównać je w powiększeniu.
           </p>
         </div>
-        {files.length > 0 && (
-          <div className="shrink-0 self-start sm:self-center">
+        <div className="flex shrink-0 flex-wrap items-start gap-2 self-start sm:self-center">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+          >
+            Wróć
+          </Link>
+          {files.length > 0 && (
             <DownloadGalleryButton files={files} archiveName="zdjecia-pojedyncze" />
-          </div>
-        )}
+          )}
+        </div>
       </header>
 
       <div className="mt-8">

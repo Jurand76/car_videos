@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/auth";
@@ -42,13 +43,22 @@ export default async function SeriesCatalogPage({ params }: PageProps) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <header>
-        <p className="text-sm text-slate-500">Baza grafik · zdjęcia seryjne</p>
-        <h1 className="mt-1 text-2xl font-bold">{catalog.title}</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          {runsLabel(catalog.runs.length)} · {photosLabel(catalog.photoCount)}. Każde przetworzenie
-          zdjęć tworzy osobny podkatalog z datą i godziną. Wejdź do podkatalogu, aby zobaczyć zdjęcia.
-        </p>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-sm text-slate-500">Baza grafik · zdjęcia seryjne</p>
+          <h1 className="mt-1 text-2xl font-bold">{catalog.title}</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            {runsLabel(catalog.runs.length)} · {photosLabel(catalog.photoCount)}. Każde przetworzenie
+            zdjęć tworzy osobny podkatalog z datą i godziną. Wejdź do podkatalogu, aby zobaczyć
+            zdjęcia.
+          </p>
+        </div>
+        <Link
+          href="/dashboard"
+          className="inline-flex shrink-0 items-center justify-center self-start rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 sm:self-center"
+        >
+          Wróć
+        </Link>
       </header>
 
       <div className="mt-8">
