@@ -1,4 +1,4 @@
-"""Równoległe przetwarzanie serii zdjęć przez GPT Image 2."""
+"""Równoległe przetwarzanie serii zdjęć przez GPT Image 2.5."""
 
 from __future__ import annotations
 
@@ -275,7 +275,7 @@ async def _parallel_batch_heartbeat(
                 settings,
                 phase="processing",
                 message=(
-                    f"GPT Image 2: {finished}/{total} gotowych "
+                    f"GPT Image 2.5: {finished}/{total} gotowych "
                     f"({workers} równolegle)... ({elapsed}s)"
                 ),
                 current_index=finished,
@@ -377,7 +377,7 @@ async def _process_series_item(
             _batch_progress(
                 settings,
                 phase="processing",
-                message=f"GPT Image 2: {finished}/{total} gotowych ({workers} równolegle)...",
+                message=f"GPT Image 2.5: {finished}/{total} gotowych ({workers} równolegle)...",
                 current_index=finished,
                 total=total,
                 parallel_workers=workers,
@@ -487,7 +487,7 @@ async def run_photo_series_batch(
         _batch_progress(
             initial_settings,
             phase="processing",
-            message=f"GPT Image 2: start — {workers} równolegle, {total} zdjęć...",
+            message=f"GPT Image 2.5: start — {workers} równolegle, {total} zdjęć...",
             current_index=0,
             total=total,
             parallel_workers=workers,

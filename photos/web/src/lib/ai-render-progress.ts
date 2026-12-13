@@ -92,7 +92,7 @@ export function aiProgressMessage(
     return message;
   }
   if (elapsedSec > 4) {
-    return "Łączę z GPT Image 2...";
+    return "Łączę z GPT Image 2.5...";
   }
   return message || fallback;
 }
@@ -107,7 +107,7 @@ export function batchProgressMessage(
     return message;
   }
   if (elapsedSec > 4) {
-    return "Łączę z GPT Image 2...";
+    return "Łączę z GPT Image 2.5...";
   }
   return fallback;
 }

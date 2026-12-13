@@ -26,7 +26,7 @@ export function AiRenderProgress({ message, elapsedSec, progressPercent }: AiRen
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-violet-900">{message}</p>
           <p className="mt-0.5 text-xs text-violet-600">
-            {elapsedSec}s — GPT Image 2 pracuje (zwykle 1–3 min)
+            {elapsedSec}s — GPT Image 2.5 pracuje (zwykle 1–3 min)
           </p>
         </div>
         <div className="flex shrink-0 gap-1" aria-hidden>

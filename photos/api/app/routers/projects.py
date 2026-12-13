@@ -119,7 +119,7 @@ async def _ai_render_heartbeat(
                 settings_patch={
                     "ai_render": {
                         "phase": "openai",
-                        "message": f"GPT Image 2 pracuje... ({elapsed}s)",
+                        "message": f"GPT Image 2.5 pracuje... ({elapsed}s)",
                         "updated_at": datetime.now(timezone.utc).isoformat(),
                     }
                 },
@@ -159,7 +159,7 @@ async def _run_ai_generate_background(
             settings_patch={
                 "ai_render": {
                     "phase": "openai",
-                    "message": "GPT Image 2 składa auto na platformie...",
+                    "message": "GPT Image 2.5 składa auto na platformie...",
                     "updated_at": datetime.now(timezone.utc).isoformat(),
                 }
             },

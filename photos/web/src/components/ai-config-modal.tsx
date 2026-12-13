@@ -87,7 +87,7 @@ export function AiConfigModal({
       <div className="relative z-10 w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
         <h3 className="text-lg font-semibold text-slate-900">Konfiguracja AI</h3>
         <p className="mt-1 text-sm text-slate-600">
-          Parametry wysyłane do GPT Image 2 przy generowaniu. GPT Image nie ma{" "}
+          Parametry wysyłane do GPT Image 2.5 przy generowaniu. GPT Image nie ma{" "}
           <code className="rounded bg-slate-100 px-1">temperature</code> — użyj jakości i rozmiaru.
         </p>
 
