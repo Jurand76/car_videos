@@ -1,4 +1,3 @@
-import logging
 import uuid
 from pathlib import Path
 from typing import Literal
@@ -15,8 +14,7 @@ from app.models.photo_series_item import PhotoSeriesItem
 from app.models.project import Project
 from app.models.user import User
 from app.schemas.generated_file import GeneratedFileResponse, GeneratedFilesDeleteRequest
-
-logger = logging.getLogger(__name__)
+from app.services.generated_files import remove_archived_files
 
 router = APIRouter(prefix="/generated-files", tags=["generated-files"])
 
@@ -31,18 +29,6 @@ def _media_type(path: str) -> str:
     if path.endswith(".webp"):
         return "image/webp"
     return "image/jpeg"
-
-
-def _remove_archived_files(paths: list[str | None]) -> None:
-    """Delete archive copies from disk. Call after the commit: a leftover file is
-    harmless, a row without its file is not."""
-    for path_str in paths:
-        if not path_str:
-            continue
-        try:
-            Path(path_str).unlink(missing_ok=True)
-        except OSError:
-            logger.warning("Could not remove archived file: %s", path_str)
 
 
 @router.get("", response_model=list[GeneratedFileResponse])
@@ -111,7 +97,7 @@ async def delete_generated_file(
     paths = [entry.file_path, entry.source_file_path]
     await db.delete(entry)
     await db.commit()
-    _remove_archived_files(paths)
+    remove_archived_files(paths)
 
 
 @router.post("/bulk-delete", status_code=status.HTTP_204_NO_CONTENT)
@@ -136,7 +122,7 @@ async def delete_generated_files(
         paths.extend((entry.file_path, entry.source_file_path))
         await db.delete(entry)
     await db.commit()
-    _remove_archived_files(paths)
+    remove_archived_files(paths)
 
 
 @router.get("/{file_id}/source")

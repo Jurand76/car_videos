@@ -414,6 +414,7 @@ export function PhotoSeriesEditor({ token, initialProject }: PhotoSeriesEditorPr
   function removeSection(sectionId: string) {
     void runAction(`remove-section-${sectionId}`, async () => {
       const sectionItemIds = items.filter((item) => item.category === sectionId).map((item) => item.id);
+      // Removing a section clears the project for the next car; the gallery keeps its photos.
       for (const itemId of sectionItemIds) {
         await api.deleteSeriesItem(token, project.id, itemId);
       }
@@ -681,7 +682,8 @@ export function PhotoSeriesEditor({ token, initialProject }: PhotoSeriesEditorPr
               }
               onRemove={(itemId) =>
                 runAction(`remove-${itemId}`, async () => {
-                  await api.deleteSeriesItem(token, project.id, itemId);
+                  // A photo the user throws out is a rejected result, so it leaves the gallery too.
+                  await api.deleteSeriesItem(token, project.id, itemId, { removeFromGallery: true });
                   await refreshItems();
                 })
               }

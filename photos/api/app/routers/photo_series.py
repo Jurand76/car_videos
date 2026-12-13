@@ -17,6 +17,7 @@ from app.models.user import User
 from app.schemas.photo_series import PhotoSeriesItemResponse, SeriesGenerateRequest, validate_section_category
 from app.schemas.project import ProjectResponse
 from app.services.ai_config import parse_ai_config
+from app.services.generated_files import delete_gallery_entries_of_item, remove_archived_files
 from app.services.photo_series_batch import (
     DEFAULT_EXTERIOR_PROMPT,
     DEFAULT_INTERIOR_PROMPT,
@@ -176,9 +177,16 @@ async def upload_series_items(
 async def delete_series_item(
     project_id: uuid.UUID,
     item_id: uuid.UUID,
+    remove_from_gallery: bool = Query(default=False),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> None:
+    """Remove a photo from the project.
+
+    With remove_from_gallery the positions generated from this photo leave the
+    gallery too: the user rejected the result. Without it the gallery keeps them,
+    which is what removing a whole section relies on.
+    """
     project = await _get_series_project(project_id, current_user, db)
     if is_active_series_batch(project):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Przetwarzanie serii w toku")
@@ -193,6 +201,13 @@ async def delete_series_item(
     if item is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Zdjęcie nie znalezione")
 
+    # Before the item goes: deleting it clears source_item_id on its gallery entries.
+    gallery_paths: list[str | None] = []
+    if remove_from_gallery:
+        gallery_paths = await delete_gallery_entries_of_item(
+            db, user_id=current_user.id, item_id=item.id
+        )
+
     for path in (item.file_path, item.result_file_path):
         if path and Path(path).exists():
             try:
@@ -201,6 +216,7 @@ async def delete_series_item(
                 pass
     await db.delete(item)
     await db.commit()
+    remove_archived_files(gallery_paths)
 
 
 @router.post("/{project_id}/series-generate", response_model=ProjectResponse)

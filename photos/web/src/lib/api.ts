@@ -341,8 +341,23 @@ export const api = {
     );
   },
 
-  deleteSeriesItem: (token: string, projectId: string, itemId: string) =>
-    request<void>(`/api/v1/projects/${projectId}/series-items/${itemId}`, { method: "DELETE" }, token),
+  /**
+   * Removes a photo from the project. With removeFromGallery the positions generated
+   * from it leave the graphics gallery too.
+   */
+  deleteSeriesItem: (
+    token: string,
+    projectId: string,
+    itemId: string,
+    options: { removeFromGallery?: boolean } = {},
+  ) =>
+    request<void>(
+      `/api/v1/projects/${projectId}/series-items/${itemId}${
+        options.removeFromGallery ? "?remove_from_gallery=true" : ""
+      }`,
+      { method: "DELETE" },
+      token,
+    ),
 
   generatePhotoSeries: (
     token: string,

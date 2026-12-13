@@ -26,6 +26,38 @@ def _archive_destination(user_id: uuid.UUID, source_path: str) -> str:
     return str(user_upload_dir(user_id) / filename)
 
 
+def remove_archived_files(paths: list[str | None]) -> None:
+    """Delete archive copies from disk. Call after the commit: a leftover file is
+    harmless, a row without its file is not."""
+    for path_str in paths:
+        if not path_str:
+            continue
+        try:
+            Path(path_str).unlink(missing_ok=True)
+        except OSError:
+            logger.warning("Could not remove archived file: %s", path_str)
+
+
+async def delete_gallery_entries_of_item(
+    db: AsyncSession, *, user_id: uuid.UUID, item_id: uuid.UUID
+) -> list[str | None]:
+    """Delete the gallery positions generated from one series photo.
+
+    Returns the archive file paths; pass them to remove_archived_files after the commit.
+    """
+    result = await db.execute(
+        select(GeneratedFile).where(
+            GeneratedFile.user_id == user_id,
+            GeneratedFile.source_item_id == item_id,
+        )
+    )
+    paths: list[str | None] = []
+    for entry in result.scalars().all():
+        paths.extend((entry.file_path, entry.source_file_path))
+        await db.delete(entry)
+    return paths
+
+
 async def _prune_old_archives(db: AsyncSession, user_id: uuid.UUID, project_type: str) -> None:
     if project_type == "photo_series":
         await _prune_old_series_catalogs(db, user_id)
