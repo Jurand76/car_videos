@@ -28,7 +28,7 @@ export type AiImageConfig = {
 };
 
 export const DEFAULT_AI_CONFIG: AiImageConfig = {
-  quality: "low",
+  quality: "medium",
   size: "auto",
   output_format: "png",
   output_compression: 100,
