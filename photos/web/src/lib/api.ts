@@ -433,9 +433,12 @@ export const api = {
   deleteAuctionCar: (token: string, id: string) =>
     request<void>(`/api/v1/auctions/cars/${id}`, { method: "DELETE" }, token),
 
-  generatedFileUrl: (id: string) => `${API_URL}/api/v1/generated-files/${id}/file`,
+  /** With thumb the API answers with a small JPEG preview instead of the stored photo. */
+  generatedFileUrl: (id: string, thumb = false) =>
+    `${API_URL}/api/v1/generated-files/${id}/file${thumb ? "?thumb=true" : ""}`,
 
-  generatedFileSourceUrl: (id: string) => `${API_URL}/api/v1/generated-files/${id}/source`,
+  generatedFileSourceUrl: (id: string, thumb = false) =>
+    `${API_URL}/api/v1/generated-files/${id}/source${thumb ? "?thumb=true" : ""}`,
 };
 
 function formatFetchError(err: unknown): string {

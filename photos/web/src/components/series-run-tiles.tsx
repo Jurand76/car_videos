@@ -13,7 +13,7 @@ import {
 } from "@/components/confirm-delete-dialog";
 import { Card } from "@/components/ui/card";
 import { api, GeneratedFile } from "@/lib/api";
-import { photosLabel, resultImageUrl } from "@/lib/gallery";
+import { photosLabel, resultThumbUrl } from "@/lib/gallery";
 
 export type SeriesRunTile = {
   id: string;
@@ -90,7 +90,7 @@ export function SeriesRunTiles({ token, tiles, emptyHref }: SeriesRunTilesProps)
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-slate-100">
                 <Image
-                  src={resultImageUrl(run.cover)}
+                  src={resultThumbUrl(run.cover)}
                   alt=""
                   fill
                   unoptimized

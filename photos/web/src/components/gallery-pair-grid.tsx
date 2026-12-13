@@ -11,7 +11,13 @@ import {
 } from "@/components/confirm-delete-dialog";
 import { PhotoCatalogViewer } from "@/components/photo-catalog-viewer";
 import { api, GeneratedFile } from "@/lib/api";
-import { downloadName, resultImageUrl, sourceImageUrl } from "@/lib/gallery";
+import {
+  downloadName,
+  resultImageUrl,
+  resultThumbUrl,
+  sourceImageUrl,
+  sourceThumbUrl,
+} from "@/lib/gallery";
 
 type GalleryPairGridProps = {
   token: string;
@@ -50,7 +56,7 @@ function SourceThumb({ file }: { file: GeneratedFile }) {
     /* eslint-disable-next-line @next/next/no-img-element */
     <img
       ref={imageRef}
-      src={sourceImageUrl(file)}
+      src={sourceThumbUrl(file)}
       alt=""
       loading="lazy"
       className="h-full w-full object-cover"
@@ -147,7 +153,7 @@ export function GalleryPairGrid({
                 <span className="relative block aspect-[4/3] overflow-hidden bg-slate-100">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={resultImageUrl(file)}
+                    src={resultThumbUrl(file)}
                     alt=""
                     loading="lazy"
                     className="h-full w-full object-cover"

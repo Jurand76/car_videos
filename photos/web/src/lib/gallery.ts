@@ -126,6 +126,15 @@ export function sourceImageUrl(file: GeneratedFile): string {
   return `/api/generated-files/${file.id}/source?t=${encodeURIComponent(file.created_at)}`;
 }
 
+/** Small previews for tiles and lists; the full photo is loaded only when opened. */
+export function resultThumbUrl(file: GeneratedFile): string {
+  return `${resultImageUrl(file)}&thumb=1`;
+}
+
+export function sourceThumbUrl(file: GeneratedFile): string {
+  return `${sourceImageUrl(file)}&thumb=1`;
+}
+
 export function seriesCatalogHref(projectId: string): string {
   return `/dashboard/gallery/series/${projectId}`;
 }

@@ -15,6 +15,7 @@ from app.models.project import Project
 from app.models.user import User
 from app.schemas.generated_file import GeneratedFileResponse, GeneratedFilesDeleteRequest
 from app.services.generated_files import remove_archived_files
+from app.services.thumbnails import ensure_thumbnail
 
 router = APIRouter(prefix="/generated-files", tags=["generated-files"])
 
@@ -29,6 +30,15 @@ def _media_type(path: str) -> str:
     if path.endswith(".webp"):
         return "image/webp"
     return "image/jpeg"
+
+
+async def _photo_response(path: str, thumb: bool) -> FileResponse:
+    """The stored photo, or its small preview when thumb is set."""
+    if thumb:
+        thumbnail = await ensure_thumbnail(path)
+        if thumbnail is not None:
+            return FileResponse(thumbnail, media_type="image/jpeg")
+    return FileResponse(path, media_type=_media_type(path))
 
 
 @router.get("", response_model=list[GeneratedFileResponse])
@@ -57,6 +67,7 @@ async def list_generated_files(
 @router.get("/{file_id}/file")
 async def get_generated_file(
     file_id: uuid.UUID,
+    thumb: bool = Query(default=False),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> FileResponse:
@@ -70,7 +81,7 @@ async def get_generated_file(
     if entry is None or not Path(entry.file_path).exists():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plik nie znaleziony")
 
-    return FileResponse(entry.file_path, media_type=_media_type(entry.file_path))
+    return await _photo_response(entry.file_path, thumb)
 
 
 @router.delete("/{file_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -128,6 +139,7 @@ async def delete_generated_files(
 @router.get("/{file_id}/source")
 async def get_generated_source_file(
     file_id: uuid.UUID,
+    thumb: bool = Query(default=False),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> FileResponse:
@@ -142,7 +154,7 @@ async def get_generated_source_file(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plik nie znaleziony")
 
     if entry.source_file_path and Path(entry.source_file_path).exists():
-        return FileResponse(entry.source_file_path, media_type=_media_type(entry.source_file_path))
+        return await _photo_response(entry.source_file_path, thumb)
 
     if entry.source_item_id:
         item_result = await db.execute(
@@ -150,12 +162,12 @@ async def get_generated_source_file(
         )
         item = item_result.scalar_one_or_none()
         if item and Path(item.file_path).exists():
-            return FileResponse(item.file_path, media_type=_media_type(item.file_path))
+            return await _photo_response(item.file_path, thumb)
 
     if entry.project_id:
         project_result = await db.execute(select(Project).where(Project.id == entry.project_id))
         project = project_result.scalar_one_or_none()
         if project and project.car_image_path and Path(project.car_image_path).exists():
-            return FileResponse(project.car_image_path, media_type=_media_type(project.car_image_path))
+            return await _photo_response(project.car_image_path, thumb)
 
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Źródło nie znalezione")

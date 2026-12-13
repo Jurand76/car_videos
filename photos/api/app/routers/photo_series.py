@@ -26,6 +26,7 @@ from app.services.photo_series_batch import (
     run_photo_series_batch,
 )
 from app.services.storage import save_upload
+from app.services.thumbnails import remove_thumbnail
 
 router = APIRouter(tags=["photo-series"])
 
@@ -214,6 +215,8 @@ async def delete_series_item(
                 Path(path).unlink()
             except OSError:
                 pass
+        if path:
+            remove_thumbnail(path)
     await db.delete(item)
     await db.commit()
     remove_archived_files(gallery_paths)

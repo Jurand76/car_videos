@@ -16,6 +16,7 @@ from app.models.generated_file import (
     GeneratedFile,
 )
 from app.services.storage import user_upload_dir
+from app.services.thumbnails import remove_thumbnail
 
 logger = logging.getLogger(__name__)
 
@@ -27,8 +28,9 @@ def _archive_destination(user_id: uuid.UUID, source_path: str) -> str:
 
 
 def remove_archived_files(paths: list[str | None]) -> None:
-    """Delete archive copies from disk. Call after the commit: a leftover file is
-    harmless, a row without its file is not."""
+    """Delete archive copies and their thumbnails from disk. When rows are deleted
+    too, call it after the commit: a leftover file is harmless, a row without its
+    file is not."""
     for path_str in paths:
         if not path_str:
             continue
@@ -36,6 +38,7 @@ def remove_archived_files(paths: list[str | None]) -> None:
             Path(path_str).unlink(missing_ok=True)
         except OSError:
             logger.warning("Could not remove archived file: %s", path_str)
+        remove_thumbnail(path_str)
 
 
 async def delete_gallery_entries_of_item(
@@ -70,15 +73,7 @@ async def _prune_old_archives(db: AsyncSession, user_id: uuid.UUID, project_type
         .offset(MAX_GENERATED_FILES_PER_USER)
     )
     for entry in result.scalars().all():
-        for path_str in (entry.file_path, entry.source_file_path):
-            if not path_str:
-                continue
-            path = Path(path_str)
-            if path.exists():
-                try:
-                    path.unlink()
-                except OSError:
-                    logger.warning("Nie udało się usunąć archiwum: %s", path)
+        remove_archived_files([entry.file_path, entry.source_file_path])
         await db.delete(entry)
 
 
@@ -111,15 +106,7 @@ async def _prune_old_series_catalogs(db: AsyncSession, user_id: uuid.UUID) -> No
         )
     )
     for entry in stale.scalars().all():
-        for path_str in (entry.file_path, entry.source_file_path):
-            if not path_str:
-                continue
-            path = Path(path_str)
-            if path.exists():
-                try:
-                    path.unlink()
-                except OSError:
-                    logger.warning("Nie udało się usunąć archiwum serii: %s", path)
+        remove_archived_files([entry.file_path, entry.source_file_path])
         await db.delete(entry)
 
 

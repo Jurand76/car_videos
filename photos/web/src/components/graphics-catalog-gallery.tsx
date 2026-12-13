@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Card } from "@/components/ui/card";
 import { GeneratedFile } from "@/lib/api";
-import { resultImageUrl } from "@/lib/gallery";
+import { resultThumbUrl } from "@/lib/gallery";
 
 const CATALOG_IMAGE_WRAP = "px-[5px] pt-[5px] pb-1";
 const CATALOG_TEXT_WRAP = "px-[5px] pb-1";
@@ -84,7 +84,7 @@ export function GraphicsCatalogGallery({
               <div className={CATALOG_IMAGE_WRAP}>
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-slate-100">
                   <Image
-                    src={resultImageUrl(tile.cover)}
+                    src={resultThumbUrl(tile.cover)}
                     alt=""
                     fill
                     unoptimized
