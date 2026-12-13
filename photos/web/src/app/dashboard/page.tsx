@@ -2,12 +2,53 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { CreateProjectButtons } from "@/components/create-project-buttons";
-import { GraphicsCatalogGallery, MAX_SERIES_CATALOGS } from "@/components/graphics-catalog-gallery";
+import { CatalogTile, GraphicsCatalogGallery } from "@/components/graphics-catalog-gallery";
 import { OpenAiBalanceCard } from "@/components/openai-balance-card";
 import { PromptLibrary } from "@/components/prompt-library";
 import { ProjectsList } from "@/components/projects-list";
 import { Card } from "@/components/ui/card";
 import { api, GeneratedFile, Project, SavedPrompt } from "@/lib/api";
+import { formatPlDateTime } from "@/lib/format-date";
+import {
+  buildSeriesCatalogs,
+  MAX_SERIES_CATALOGS,
+  photosLabel,
+  seriesCatalogHref,
+  SINGLE_CATALOG_HREF,
+  SINGLE_CATALOG_TITLE,
+  singlePhotos,
+} from "@/lib/gallery";
+
+function buildCatalogTiles(files: GeneratedFile[]): CatalogTile[] {
+  const tiles: Array<CatalogTile & { latestAt: string }> = buildSeriesCatalogs(files)
+    .slice(0, MAX_SERIES_CATALOGS)
+    .map((catalog) => ({
+      key: catalog.projectId,
+      kind: "series",
+      href: seriesCatalogHref(catalog.projectId),
+      title: catalog.title,
+      countLabel: photosLabel(catalog.photoCount),
+      caption: formatPlDateTime(catalog.latestAt),
+      cover: catalog.cover,
+      latestAt: catalog.latestAt,
+    }));
+
+  const singles = singlePhotos(files);
+  if (singles.length > 0) {
+    tiles.push({
+      key: "single",
+      kind: "single",
+      href: SINGLE_CATALOG_HREF,
+      title: SINGLE_CATALOG_TITLE,
+      countLabel: photosLabel(singles.length),
+      caption: formatPlDateTime(singles[0].created_at),
+      cover: singles[0],
+      latestAt: singles[0].created_at,
+    });
+  }
+
+  return tiles.sort((a, b) => new Date(b.latestAt).getTime() - new Date(a.latestAt).getTime());
+}
 
 export default async function DashboardPage() {
   const session = await auth();
@@ -122,8 +163,9 @@ export default async function DashboardPage() {
         <div>
           <h2 className="text-lg font-semibold">Baza grafik</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Katalogi z projektów — porównaj zdjęcie przed i po obróbce, przewijaj strzałkami.
-            Serie (max {MAX_SERIES_CATALOGS}) i zdjęcia pojedyncze pojawiają się tutaj automatycznie.
+            Katalogi z projektów — kliknij katalog, aby otworzyć go w nowym oknie. W katalogu serii
+            każde przetworzenie zdjęć ma osobny podkatalog z datą i godziną. Serie (max{" "}
+            {MAX_SERIES_CATALOGS}) i zdjęcia pojedyncze pojawiają się tutaj automatycznie.
           </p>
         </div>
         {galleryError ? (
@@ -132,7 +174,7 @@ export default async function DashboardPage() {
           </Card>
         ) : (
           <div className="mt-4">
-            <GraphicsCatalogGallery files={galleryFiles} />
+            <GraphicsCatalogGallery tiles={buildCatalogTiles(galleryFiles)} newTab />
           </div>
         )}
       </section>

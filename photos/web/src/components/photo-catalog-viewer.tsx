@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -53,6 +53,9 @@ export function PhotoCatalogViewer({
   onPrev,
   onNext,
 }: PhotoCatalogViewerProps) {
+  // Remembers which source failed to load, so moving to the next photo tries again.
+  const [failedSourceUrl, setFailedSourceUrl] = useState<string | null>(null);
+
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
@@ -109,12 +112,13 @@ export function PhotoCatalogViewer({
               Przed
             </p>
             <div className="flex min-h-0 flex-1 items-center justify-center bg-slate-100 p-2 sm:p-4">
-              {sourceUrl ? (
+              {sourceUrl && failedSourceUrl !== sourceUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={sourceUrl}
                   alt="Zdjęcie przed obróbką"
                   className="max-h-full max-w-full object-contain"
+                  onError={() => setFailedSourceUrl(sourceUrl)}
                 />
               ) : (
                 <p className="p-4 text-sm text-slate-500">Brak podglądu źródła</p>

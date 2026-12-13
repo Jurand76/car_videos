@@ -39,6 +39,15 @@ async def run_migrations() -> None:
         await conn.execute(
             text("ALTER TABLE generated_files ADD COLUMN IF NOT EXISTS source_file_path VARCHAR(500)")
         )
+        await conn.execute(
+            text("ALTER TABLE generated_files ADD COLUMN IF NOT EXISTS batch_id UUID")
+        )
+        await conn.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS ix_generated_files_batch_id "
+                "ON generated_files (batch_id)"
+            )
+        )
         # Kolejny numer zlecenia serwisowego (UNIQUE, wypełniany przy tworzeniu).
         await conn.execute(
             text("ALTER TABLE repairs ADD COLUMN IF NOT EXISTS number INTEGER")

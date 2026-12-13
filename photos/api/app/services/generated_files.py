@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.generated_file import (
     MAX_GENERATED_FILES_PER_USER,
-    MAX_SERIES_CATALOGS_PER_USER,
+    MAX_SERIES_BATCHES_PER_USER,
     GeneratedFile,
 )
 from app.services.storage import user_upload_dir
@@ -51,27 +51,31 @@ async def _prune_old_archives(db: AsyncSession, user_id: uuid.UUID, project_type
 
 
 async def _prune_old_series_catalogs(db: AsyncSession, user_id: uuid.UUID) -> None:
-    """Trzymaj max 5 katalogów serii (po project_id), od najnowszych."""
+    """Keep the newest MAX_SERIES_BATCHES_PER_USER series generation runs per user.
+
+    A run is identified by batch_id. Rows archived before runs were tracked have no
+    batch_id; they are left alone, so this never deletes the pre-existing archive.
+    """
     result = await db.execute(
-        select(GeneratedFile.project_id, func.max(GeneratedFile.created_at).label("latest"))
+        select(GeneratedFile.batch_id, func.max(GeneratedFile.created_at).label("latest"))
         .where(
             GeneratedFile.user_id == user_id,
             GeneratedFile.project_type == "photo_series",
-            GeneratedFile.project_id.is_not(None),
+            GeneratedFile.batch_id.is_not(None),
         )
-        .group_by(GeneratedFile.project_id)
+        .group_by(GeneratedFile.batch_id)
         .order_by(func.max(GeneratedFile.created_at).desc())
     )
     rows = list(result.all())
-    if len(rows) <= MAX_SERIES_CATALOGS_PER_USER:
+    if len(rows) <= MAX_SERIES_BATCHES_PER_USER:
         return
 
-    stale_project_ids = [row.project_id for row in rows[MAX_SERIES_CATALOGS_PER_USER :]]
+    stale_batch_ids = [row.batch_id for row in rows[MAX_SERIES_BATCHES_PER_USER:]]
     stale = await db.execute(
         select(GeneratedFile).where(
             GeneratedFile.user_id == user_id,
             GeneratedFile.project_type == "photo_series",
-            GeneratedFile.project_id.in_(stale_project_ids),
+            GeneratedFile.batch_id.in_(stale_batch_ids),
         )
     )
     for entry in stale.scalars().all():
@@ -99,6 +103,7 @@ async def archive_generated_result(
     source_item_id: uuid.UUID | None = None,
     car_source_path: str | None = None,
     label: str | None = None,
+    batch_id: uuid.UUID | None = None,
 ) -> GeneratedFile | None:
     source = Path(source_path)
     if not source.exists():
@@ -132,6 +137,7 @@ async def archive_generated_result(
         source_item_id=source_item_id,
         source_file_path=source_file_path,
         label=label,
+        batch_id=batch_id,
         file_path=archive_path,
     )
     db.add(entry)

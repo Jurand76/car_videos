@@ -42,6 +42,8 @@ export type GeneratedFile = {
   project_type: ProjectType;
   series_category: SeriesCategory | null;
   source_item_id: string | null;
+  /** Series generation run; null for single renders and for files archived before runs were tracked. */
+  batch_id?: string | null;
   label: string | null;
   created_at: string;
   file_ext?: string;
@@ -256,6 +258,18 @@ export const api = {
 
   listGeneratedFiles: (token: string, scope: GeneratedFileScope = "renders") =>
     request<GeneratedFile[]>(`/api/v1/generated-files?scope=${scope}`, {}, token),
+
+  /** Removes one gallery position: the generated photo together with its archived source photo. */
+  deleteGeneratedFile: (token: string, fileId: string) =>
+    request<void>(`/api/v1/generated-files/${encodeURIComponent(fileId)}`, { method: "DELETE" }, token),
+
+  /** Removes many gallery positions at once, e.g. a whole generation run. */
+  deleteGeneratedFiles: (token: string, fileIds: string[]) =>
+    request<void>(
+      "/api/v1/generated-files/bulk-delete",
+      { method: "POST", body: JSON.stringify({ ids: fileIds }) },
+      token,
+    ),
 
   listSavedPrompts: (token: string) =>
     request<SavedPrompt[]>("/api/v1/prompts", {}, token),

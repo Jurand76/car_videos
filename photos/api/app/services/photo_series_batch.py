@@ -340,6 +340,7 @@ async def _process_series_item(
     total: int,
     workers: int,
     cancel_event: asyncio.Event,
+    batch_id: uuid.UUID,
 ) -> None:
     async with semaphore:
         if cancel_event.is_set():
@@ -365,7 +366,11 @@ async def _process_series_item(
                     source_path=result_path,
                     series_category=item.category,
                     source_item_id=item.id,
+                    # Keep a copy of the source photo, so the gallery can still show
+                    # "before" after the item is removed from the project.
+                    car_source_path=item.file_path,
                     label=f"{project_name} — {category_label} #{sort_index}",
+                    batch_id=batch_id,
                 )
                 await db.commit()
         except Exception as exc:
@@ -423,7 +428,9 @@ async def run_photo_series_batch(
 ) -> None:
     started_at = datetime.now(timezone.utc)
     settings_cfg = get_settings()
-    logger.info("Photo series batch started: project=%s", project_id)
+    # Every "process all photos" run gets its own id; the gallery groups results by it.
+    batch_id = uuid.uuid4()
+    logger.info("Photo series batch started: project=%s batch=%s", project_id, batch_id)
     cancel_event = await _register_batch_cancel(project_id)
 
     try:
@@ -540,6 +547,7 @@ async def run_photo_series_batch(
                         total=total,
                         workers=workers,
                         cancel_event=cancel_event,
+                        batch_id=batch_id,
                     )
                 )
             await asyncio.gather(*tasks)

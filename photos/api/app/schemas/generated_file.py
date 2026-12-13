@@ -5,6 +5,10 @@ from uuid import UUID
 from pydantic import BaseModel, Field, computed_field
 
 
+class GeneratedFilesDeleteRequest(BaseModel):
+    ids: list[UUID] = Field(min_length=1, max_length=5000)
+
+
 class GeneratedFileResponse(BaseModel):
     id: UUID
     project_id: UUID | None
@@ -12,6 +16,7 @@ class GeneratedFileResponse(BaseModel):
     project_type: str
     series_category: str | None
     source_item_id: UUID | None
+    batch_id: UUID | None = None
     label: str | None
     created_at: datetime
     file_path: str = Field(exclude=True)
